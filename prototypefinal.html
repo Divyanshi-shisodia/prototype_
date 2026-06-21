@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bharat ClimateVerse AI — National Climate Digital Twin Console</title>
+<style>
+:root {
+  --bg: #020d0b;
+  --surface: #071410;
+  --panel: #0a1d19;
+  --panel2: #0d2420;
+  --border: #14342e;
+  --border2: #1a4039;
+  --text: #d8f5ec;
+  --muted: #5a9a8a;
+  --dim: #3a6a5c;
+  --green: #00e5a0;
+  --green2: #00b87d;
+  --amber: #f5c842;
+  --red: #ff4d4d;
+  --blue: #38b8f0;
+  --purple: #9b6fff;
+  --accent: #ff6b35;
+  --glow: rgba(0,229,160,0.08);
+  --glow2: rgba(0,229,160,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated background grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: linear-gradient(180deg, rgba(0,229,160,0.04) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.logo-area { display: flex; align-items: center; gap: 14px; }
+
+.logo-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--green), var(--green2));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 0 20px rgba(0,229,160,0.3);
+  flex-shrink: 0;
+}
+
+.logo-text h1 {
+  font-size: 18px; font-weight: 800; letter-spacing: -0.3px;
+  background: linear-gradient(90deg, #fff 0%, var(--green) 60%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo-text p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.header-right { display: flex; align-items: center; gap: 12px; }
+
+.live-badge {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--green);
+  background: rgba(0,229,160,0.08);
+  border: 1px solid rgba(0,229,160,0.2);
+  padding: 5px 10px; border-radius: 20px;
+}
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+.org-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.org-badge {
+  font-size: 10px; font-weight: 600; letter-spacing: .5px;
+  padding: 3px 8px; border-radius: 6px;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+}
+
+/* ── NAV TABS ── */
+.nav-tabs {
+  position: relative; z-index: 10;
+  display: flex; gap: 2px;
+  padding: 0 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.nav-tab {
+  padding: 10px 18px; font-size: 12px; font-weight: 600;
+  color: var(--dim); cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  background: none; border-top: none; border-left: none; border-right: none;
+  outline: none;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+/* ── MAIN GRID ── */
+.console {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  padding: 16px 28px 24px;
+  min-height: calc(100vh - 130px);
+}
+
+.col-left, .col-right { display: flex; flex-direction: column; gap: 14px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,160,0.2), transparent);
+}
+
+.card-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.card-title-group { display: flex; align-items: center; gap: 8px; }
+.card-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted);
+  display: flex; align-items: center; gap: 6px;
+}
+.card-title .icon {
+  width: 18px; height: 18px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+}
+.card-sub { font-size: 11px; color: var(--dim); margin-top: 3px; }
+
+/* ── MAP ── */
+.map-container {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 40%, rgba(0,229,160,0.04) 0%, transparent 70%);
+  border-radius: 10px;
+}
+#map { width: 100%; height: 420px; display: block; }
+.state-region { cursor: pointer; transition: all .15s; }
+.state-region:hover { filter: brightness(1.3); }
+.state-dot { cursor: pointer; stroke-width: 2; transition: all .2s; }
+.state-dot:hover { r: 12; }
+.state-dot.selected { stroke-width: 3; stroke: #fff; }
+.state-label { font-size: 8px; fill: var(--muted); pointer-events: none; font-weight: 600; }
+.state-val { font-size: 7px; fill: rgba(255,255,255,0.5); pointer-events: none; }
+
+.legend {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* ── TWIN CANVAS ── */
+.twin-wrap { position: relative; border-radius: 10px; overflow: hidden; }
+#twinCanvas { width: 100%; height: 160px; display: block; border-radius: 10px; }
+.twin-overlay {
+  position: absolute; bottom: 10px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between;
+  pointer-events: none;
+}
+.twin-stat {
+  background: rgba(2,13,11,0.8);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+.twin-stat .val { font-size: 16px; font-weight: 700; color: var(--green); }
+.twin-stat .lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; }
+
+/* ── SLIDERS ── */
+.sandbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 14px; }
+.slider-label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 500;
+}
+.slider-val { font-size: 13px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+
+input[type=range] {
+  width: 100%; appearance: none; -webkit-appearance: none;
+  height: 4px; border-radius: 4px;
+  background: var(--border2); outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--green);
+  cursor: pointer;
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 8px rgba(0,229,160,0.4);
+}
+input[type=range].year::-webkit-slider-thumb { background: var(--amber); box-shadow: 0 0 8px rgba(245,200,66,0.4); }
+
+.year-slider-wrap { margin-top: 8px; }
+.year-display {
+  text-align: center;
+  font-size: 28px; font-weight: 800; color: var(--amber);
+  letter-spacing: -1px;
+  text-shadow: 0 0 20px rgba(245,200,66,0.3);
+  margin-bottom: 4px;
+}
+
+.run-btn {
+  width: 100%; padding: 12px;
+  background: linear-gradient(135deg, var(--green), var(--green2));
+  color: #020d0b; border: none; border-radius: 10px;
+  font-weight: 800; font-size: 13px; cursor: pointer;
+  letter-spacing: .5px; text-transform: uppercase;
+  box-shadow: 0 4px 20px rgba(0,229,160,0.25);
+  transition: all .2s;
+}
+.run-btn:hover { box-shadow: 0 4px 28px rgba(0,229,160,0.45); transform: translateY(-1px); }
+.run-btn:active { transform: translateY(0); }
+
+/* ── RISK SCORES ── */
+.risk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.risk-card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px;
+  text-align: center;
+  transition: border-color .3s;
+}
+.risk-card.high { border-color: rgba(255,77,77,0.35); }
+.risk-card.mod { border-color: rgba(245,200,66,0.35); }
+.risk-card.low { border-color: rgba(0,229,160,0.35); }
+
+.risk-icon { font-size: 18px; margin-bottom: 4px; }
+.risk-label { font-size: 9px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); font-weight: 600; }
+.risk-val { font-size: 22px; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.risk-val.high { color: var(--red); }
+.risk-val.mod { color: var(--amber); }
+.risk-val.low { color: var(--green); }
+.risk-band {
+  font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+  display: inline-block; letter-spacing: .4px;
+}
+.risk-band.high { background: rgba(255,77,77,.15); color: var(--red); }
+.risk-band.mod { background: rgba(245,200,66,.15); color: var(--amber); }
+.risk-band.low { background: rgba(0,229,160,.15); color: var(--green); }
+
+.state-selector-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+}
+.state-selector-row label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+select {
+  flex: 1; background: var(--panel2); color: var(--text);
+  border: 1px solid var(--border2); border-radius: 8px;
+  padding: 7px 10px; font-size: 12px; outline: none;
+}
+select:focus { border-color: var(--green); }
+
+/* ── EXTRA HAZARDS ── */
+.hazard-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.hazard-row:last-child { border-bottom: none; }
+.hazard-icon-wrap {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.hazard-info { flex: 1; }
+.hazard-name { font-size: 12px; font-weight: 600; }
+.hazard-track { height: 4px; background: var(--border); border-radius: 4px; margin-top: 4px; overflow: hidden; }
+.hazard-fill { height: 100%; border-radius: 4px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+.hazard-score { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ── XAI BARS ── */
+.xai-factor {
+  margin-bottom: 12px;
+}
+.xai-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 5px; font-size: 12px;
+}
+.xai-name { color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+.xai-pct { font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; }
+.xai-track { height: 6px; background: var(--border); border-radius: 6px; overflow: hidden; }
+.xai-fill { height: 100%; border-radius: 6px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+
+.conf-strip {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px; margin-top: 12px;
+  font-size: 11px;
+}
+.conf-label { color: var(--muted); }
+.conf-val { font-size: 14px; font-weight: 800; color: var(--green); }
+.model-tag { font-size: 10px; color: var(--dim); background: var(--border); padding: 2px 7px; border-radius: 5px; }
+
+/* ── DSR ── */
+.dsr-content {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  position: relative;
+}
+.dsr-priority {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+  padding: 3px 9px; border-radius: 20px; margin-bottom: 10px;
+}
+.dsr-priority.critical { background: rgba(255,77,77,.12); color: var(--red); border: 1px solid rgba(255,77,77,.2); }
+.dsr-priority.moderate { background: rgba(245,200,66,.12); color: var(--amber); border: 1px solid rgba(245,200,66,.2); }
+.dsr-priority.stable { background: rgba(0,229,160,.12); color: var(--green); border: 1px solid rgba(0,229,160,.2); }
+
+.dsr-action {
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.action-tag {
+  font-size: 10px; font-weight: 600; padding: 3px 9px;
+  border: 1px solid var(--border2); border-radius: 6px;
+  color: var(--muted);
+}
+
+/* ── PIPELINE SECTION ── */
+.pipeline {
+  display: flex; align-items: center; gap: 0;
+  overflow-x: auto; padding: 4px 0;
+}
+.pipe-step {
+  display: flex; align-items: center;
+}
+.pipe-node {
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 10px; font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  text-align: center;
+  transition: all .2s;
+}
+.pipe-node.active {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(0,229,160,0.08);
+  box-shadow: 0 0 12px rgba(0,229,160,0.1);
+}
+.pipe-arrow {
+  color: var(--border2); font-size: 14px; padding: 0 4px; flex-shrink: 0;
+}
+
+/* ── METRICS ROW ── */
+.metrics-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  margin-bottom: 0;
+}
+.metric-box {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 10px; text-align: center;
+}
+.metric-num { font-size: 20px; font-weight: 800; color: var(--green); }
+.metric-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-top: 2px; }
+
+/* ── FOOTER ── */
+footer {
+  position: relative; z-index: 1;
+  text-align: center; font-size: 11px; color: var(--dim);
+  padding: 12px 28px;
+  border-top: 1px solid var(--border);
+}
+footer span { color: var(--muted); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 6px; }
+
+/* ── PANEL TABS INSIDE CARD ── */
+.mini-tabs { display: flex; gap: 0; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+.mini-tab {
+  font-size: 11px; font-weight: 600; padding: 6px 12px;
+  color: var(--dim); cursor: pointer;
+  border-bottom: 2px solid transparent;
+  background: none; border-top: none; border-left: none; border-right: none;
+  outline: none; transition: all .2s;
+}
+.mini-tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">🌏</div>
+    <div class="logo-text">
+      <h1>Bharat ClimateVerse AI</h1>
+      <p>National Climate Digital Twin Console · Team Kalash Coders · BAH 2026</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="org-badges">
+      <span class="org-badge">ISRO</span>
+      <span class="org-badge">NDMA</span>
+      <span class="org-badge">IMD</span>
+      <span class="org-badge">NITI AAYOG</span>
+    </div>
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      <span id="liveBadge">766 Districts · Loading…</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════ NAV TABS ══════════ -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="setMainTab(this,'dashboard')">🗺 Digital Twin Dashboard</button>
+  <button class="nav-tab" onclick="setMainTab(this,'sandbox')">🔬 Policy Sandbox</button>
+  <button class="nav-tab" onclick="setMainTab(this,'xai')">🧠 Explainable AI</button>
+  <button class="nav-tab" onclick="setMainTab(this,'pipeline')">⚡ Data Pipeline</button>
+</div>
+
+<!-- ══════════ MAIN CONSOLE ══════════ -->
+<div class="console">
+
+  <!-- ═══ LEFT COLUMN ═══ -->
+  <div class="col-left">
+
+    <!-- METRICS ROW -->
+    <div class="metrics-row">
+      <div class="metric-box">
+        <div class="metric-num">766</div>
+        <div class="metric-lbl">Districts Mapped</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-num" id="highRiskCount">—</div>
+        <div class="metric-lbl">High Risk States</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-num" id="avgRiskDisplay">—</div>
+        <div class="metric-lbl">Avg Risk Index</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-num" id="confDisplay">91%</div>
+        <div class="metric-lbl">Model Confidence</div>
+      </div>
+    </div>
+
+    <!-- MAP CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-title">
+            <div class="icon" style="background:rgba(0,229,160,0.15)">🗺</div>
+            India Risk Overlay — Live Digital Twin
+          </div>
+          <div class="card-sub">Click any state node to drill into district vulnerability · Nodes auto-update with policy sliders</div>
+        </div>
+        <select id="stateSelect" style="width:auto;flex:unset;font-size:11px;padding:5px 8px;"></select>
+      </div>
+      <div class="map-container">
+        <svg id="map" viewBox="0 0 420 490"></svg>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:var(--red)"></span>High Risk (&gt;6.5)</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--amber)"></span>Moderate (4.5–6.5)</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--green)"></span>Low Risk (&lt;4.5)</div>
+      </div>
+    </div>
+
+    <!-- DIGITAL TWIN CANVAS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-title">
+            <div class="icon" style="background:rgba(56,184,240,0.15)">🌡</div>
+            Climate Digital Twin — Atmosphere Simulation
+          </div>
+          <div class="card-sub">3D-model projection: vegetation cover, heat drift &amp; water stress over simulation timeline</div>
+        </div>
+      </div>
+      <div class="twin-wrap">
+        <canvas id="twinCanvas"></canvas>
+        <div class="twin-overlay">
+          <div class="twin-stat">
+            <div class="val" id="twinYear">2026</div>
+            <div class="lbl">Sim Year</div>
+          </div>
+          <div class="twin-stat">
+            <div class="val" id="twinVeg">100%</div>
+            <div class="lbl">Veg Index</div>
+          </div>
+          <div class="twin-stat">
+            <div class="val" id="twinHeat">+0%</div>
+            <div class="lbl">Heat Drift</div>
+          </div>
+          <div class="twin-stat">
+            <div class="val" id="twinWater">—</div>
+            <div class="lbl">Water Stress</div>
+          </div>
+        </div>
+      </div>
+      <div class="year-slider-wrap">
+        <div class="year-display" id="yearReadout">2026</div>
+        <input type="range" class="year" id="yearSlider" min="2026" max="2050" value="2026" step="1">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:4px;">
+          <span>2026 — Baseline</span><span>2050 — Projection End</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ RIGHT COLUMN ═══ -->
+  <div class="col-right">
+
+    <!-- POLICY SANDBOX -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-title">
+            <div class="icon" style="background:rgba(255,107,53,0.15)">🔬</div>
+            Climate Policy Sandbox
+          </div>
+          <div class="card-sub">Simulate policy interventions before real-world rollout · Adjust &amp; run what-if scenarios</div>
+        </div>
+      </div>
+      <div class="sandbox-grid">
+        <div class="slider-item">
+          <div class="slider-label">
+            🌳 Green Cover
+            <span class="slider-val" id="greenVal">+20%</span>
+          </div>
+          <input type="range" id="greenSlider" min="0" max="60" value="20">
+        </div>
+        <div class="slider-item">
+          <div class="slider-label">
+            💨 Emission Cut
+            <span class="slider-val" id="emisVal">-15%</span>
+          </div>
+          <input type="range" id="emisSlider" min="0" max="60" value="15">
+        </div>
+        <div class="slider-item">
+          <div class="slider-label">
+            🏙 Sprawl Control
+            <span class="slider-val" id="urbanVal">-10%</span>
+          </div>
+          <input type="range" id="urbanSlider" min="0" max="50" value="10">
+        </div>
+        <div class="slider-item">
+          <div class="slider-label">
+            💧 Water Mgmt
+            <span class="slider-val" id="waterVal">+0%</span>
+          </div>
+          <input type="range" id="waterSlider" min="0" max="50" value="0">
+        </div>
+      </div>
+      <button class="run-btn" id="runBtn">▶ Run What-If Simulation</button>
+    </div>
+
+    <!-- DISTRICT VULNERABILITY -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-title">
+            <div class="icon" style="background:rgba(255,77,77,0.15)">⚠</div>
+            District Vulnerability Index
+          </div>
+          <div class="card-sub" id="districtSubtitle">Uttar Pradesh — Climate Exposure Score</div>
+        </div>
+      </div>
+      <div class="state-selector-row">
+        <label>Selected State:</label>
+        <select id="stateSelectRight"></select>
+      </div>
+      <div class="risk-grid" id="riskGrid">
+        <!-- populated by JS -->
+      </div>
+      <div id="hazardList">
+        <!-- extra hazards: Cyclone, Drought -->
+      </div>
+    </div>
+
+    <!-- XAI PANEL -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-title">
+            <div class="icon" style="background:rgba(155,111,255,0.15)">🧠</div>
+            Explainable AI — SHAP Attribution
+          </div>
+          <div class="card-sub" id="xaiHeadline">Risk factor decomposition for selected state</div>
+        </div>
+      </div>
+      <div id="xaiBars"></div>
+      <div class="conf-strip">
+        <div>
+          <div class="conf-label">Model Confidence</div>
+          <div class="conf-val" id="confVal">91%</div>
+        </div>
+        <div style="text-align:right">
+          <div class="model-tag">XGBoost + SHAP</div>
+          <div style="font-size:10px;color:var(--dim);margin-top:3px;">LIME · Attribution v2</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DECISION SUPPORT -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-title">
+            <div class="icon" style="background:rgba(0,229,160,0.15)">📋</div>
+            Decision Support Recommendation
+          </div>
+          <div class="card-sub">Institution-ready policy brief · Direct NDMA / NITI Aayog adoption</div>
+        </div>
+      </div>
+      <div class="dsr-content" id="dsrBox">
+        <div class="dsr-priority moderate" id="dsrPriority">⚡ Moderate Priority</div>
+        <div id="dsrText">Run a simulation to generate an institution-ready recommendation.</div>
+        <div class="dsr-action" id="dsrActions"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  Bharat ClimateVerse AI · <span>Team Kalash Coders · NIET</span> · BAH 2026 &nbsp;|&nbsp; All data simulated – not live ISRO/IMD feeds &nbsp;|&nbsp;
+  🔗 <a href="https://divyanshi-shisodia.github.io/prototype/prototype.html" style="color:var(--green);text-decoration:none;" target="_blank">Live Prototype ↗</a>
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════
+const states = [
+  {name:"Jammu & Kashmir", x:150, y:32,  base:{heat:3.0, flood:2.5, water:3.0, cyclone:0.5, drought:2.5}, urbanization:18},
+  {name:"Himachal Pradesh",x:165, y:60,  base:{heat:2.8, flood:3.2, water:2.5, cyclone:0.3, drought:2.0}, urbanization:11},
+  {name:"Punjab",          x:138, y:78,  base:{heat:6.0, flood:3.0, water:7.5, cyclone:0.5, drought:5.0}, urbanization:38},
+  {name:"Uttar Pradesh",   x:200, y:130, base:{heat:7.8, flood:5.2, water:6.9, cyclone:1.0, drought:5.5}, urbanization:30},
+  {name:"Rajasthan",       x:110, y:138, base:{heat:8.4, flood:1.8, water:8.8, cyclone:0.8, drought:8.0}, urbanization:25},
+  {name:"Gujarat",         x:92,  y:202, base:{heat:7.0, flood:3.5, water:7.2, cyclone:4.5, drought:6.0}, urbanization:42},
+  {name:"Maharashtra",     x:158, y:258, base:{heat:6.5, flood:4.0, water:6.0, cyclone:3.5, drought:4.5}, urbanization:45},
+  {name:"Madhya Pradesh",  x:185, y:198, base:{heat:6.8, flood:3.8, water:5.8, cyclone:1.0, drought:5.5}, urbanization:27},
+  {name:"Bihar",           x:234, y:176, base:{heat:6.0, flood:7.0, water:4.8, cyclone:1.5, drought:3.5}, urbanization:20},
+  {name:"West Bengal",     x:260, y:218, base:{heat:5.0, flood:7.8, water:3.5, cyclone:5.0, drought:2.5}, urbanization:33},
+  {name:"Odisha",          x:232, y:258, base:{heat:5.5, flood:7.2, water:4.0, cyclone:7.0, drought:3.0}, urbanization:22},
+  {name:"Telangana",       x:183, y:288, base:{heat:6.2, flood:3.0, water:6.5, cyclone:2.5, drought:5.5}, urbanization:36},
+  {name:"Andhra Pradesh",  x:195, y:322, base:{heat:6.0, flood:4.5, water:5.9, cyclone:6.0, drought:4.5}, urbanization:32},
+  {name:"Karnataka",       x:148, y:322, base:{heat:5.2, flood:2.8, water:5.5, cyclone:2.0, drought:4.5}, urbanization:38},
+  {name:"Tamil Nadu",      x:163, y:382, base:{heat:5.8, flood:4.2, water:6.2, cyclone:6.5, drought:5.0}, urbanization:43},
+  {name:"Kerala",          x:132, y:393, base:{heat:3.5, flood:6.5, water:3.0, cyclone:3.0, drought:2.0}, urbanization:40},
+  {name:"Assam",           x:300, y:158, base:{heat:3.8, flood:8.2, water:2.8, cyclone:2.0, drought:2.0}, urbanization:17},
+];
+
+let selectedIdx = 3; // UP default
+let selectedState = states[selectedIdx];
+
+// ══════════════════════════════════════════════════
+//  POPULATE DROPDOWNS
+// ══════════════════════════════════════════════════
+function populateSelects() {
+  [document.getElementById('stateSelect'), document.getElementById('stateSelectRight')].forEach(sel => {
+    sel.innerHTML = '';
+    states.forEach((s, i) => {
+      const o = document.createElement('option');
+      o.value = i; o.textContent = s.name;
+      if (i === selectedIdx) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', e => {
+      selectedIdx = +e.target.value;
+      selectedState = states[selectedIdx];
+      // sync both selects
+      document.getElementById('stateSelect').value = selectedIdx;
+      document.getElementById('stateSelectRight').value = selectedIdx;
+      render();
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  SLIDERS
+// ══════════════════════════════════════════════════
+function getSliders() {
+  return {
+    green: +document.getElementById('greenSlider').value,
+    emis:  +document.getElementById('emisSlider').value,
+    urban: +document.getElementById('urbanSlider').value,
+    water: +document.getElementById('waterSlider').value,
+    year:  +document.getElementById('yearSlider').value,
+  };
+}
+function syncLabels() {
+  const {green, emis, urban, water, year} = getSliders();
+  document.getElementById('greenVal').textContent = '+' + green + '%';
+  document.getElementById('emisVal').textContent  = '-' + emis  + '%';
+  document.getElementById('urbanVal').textContent = '-' + urban + '%';
+  document.getElementById('waterVal').textContent = '+' + water + '%';
+  document.getElementById('yearReadout').textContent = year;
+  document.getElementById('twinYear').textContent = year;
+}
+
+// ══════════════════════════════════════════════════
+//  RISK MODEL
+// ══════════════════════════════════════════════════
+function computeRisk(s) {
+  const {green, emis, urban, water, year} = getSliders();
+  const drift = (year - 2026) * 0.045;
+  const sprawl = Math.max(0, (year - 2026) * 0.3 - urban * 0.25);
+  const gfx = green * 0.025;
+  const efx = emis  * 0.02;
+  const wfx = water * 0.015;
+  const clamp = v => Math.min(10, Math.max(0.5, v));
+  return {
+    heat:    clamp(s.base.heat    + drift + sprawl * 0.05 - gfx - efx),
+    flood:   clamp(s.base.flood   + drift * 0.6 - gfx * 0.3 - wfx),
+    water:   clamp(s.base.water   + drift * 0.5 + sprawl * 0.04 - gfx * 0.8 - wfx * 1.2),
+    cyclone: clamp(s.base.cyclone + drift * 0.4),
+    drought: clamp(s.base.drought + drift * 0.5 - gfx * 0.6 - wfx),
+  };
+}
+
+function band(v) {
+  if (v >= 6.5) return {label:'High', cls:'high'};
+  if (v >= 4.5) return {label:'Moderate', cls:'mod'};
+  return {label:'Low', cls:'low'};
+}
+function riskColor(v) {
+  if (v >= 6.5) return 'var(--red)';
+  if (v >= 4.5) return 'var(--amber)';
+  return 'var(--green)';
+}
+
+// ══════════════════════════════════════════════════
+//  MAP
+// ══════════════════════════════════════════════════
+const svg = document.getElementById('map');
+function buildMap() {
+  svg.innerHTML = '';
+  // Draw India outline (simple polygon)
+  const outline = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  outline.setAttribute('points', '148,15 220,10 270,30 310,60 350,100 365,150 360,200 340,250 290,310 250,380 220,430 190,460 165,450 140,420 100,380 80,320 70,260 65,200 75,160 95,110 115,70 135,40');
+  outline.setAttribute('fill', 'rgba(0,229,160,0.04)');
+  outline.setAttribute('stroke', 'rgba(0,229,160,0.12)');
+  outline.setAttribute('stroke-width', '1.5');
+  svg.appendChild(outline);
+
+  let highCount = 0, totalRisk = 0;
+  states.forEach((s, i) => {
+    const r = computeRisk(s);
+    const composite = (r.heat + r.flood + r.water) / 3;
+    totalRisk += composite;
+    if (composite >= 6.5) highCount++;
+
+    const isSelected = i === selectedIdx;
+    const color = riskColor(composite);
+
+    // Glow ring for selected
+    if (isSelected) {
+      const glow = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      glow.setAttribute('cx', s.x); glow.setAttribute('cy', s.y);
+      glow.setAttribute('r', 20);
+      glow.setAttribute('fill', 'none');
+      glow.setAttribute('stroke', color);
+      glow.setAttribute('stroke-width', '1');
+      glow.setAttribute('opacity', '0.35');
+      svg.appendChild(glow);
+    }
+
+    // Main dot
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx', s.x); c.setAttribute('cy', s.y);
+    c.setAttribute('r', isSelected ? 11 : 8);
+    c.setAttribute('fill', color);
+    c.setAttribute('class', 'state-dot' + (isSelected ? ' selected' : ''));
+    c.setAttribute('opacity', isSelected ? '1' : '0.8');
+    c.setAttribute('stroke', isSelected ? '#fff' : 'rgba(2,13,11,0.8)');
+    c.setAttribute('stroke-width', isSelected ? '2.5' : '1.5');
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', () => {
+      selectedIdx = i; selectedState = s;
+      document.getElementById('stateSelect').value = i;
+      document.getElementById('stateSelectRight').value = i;
+      render();
+    });
+    svg.appendChild(c);
+
+    // Score inside dot
+    const sv = document.createElementNS('http://www.w3.org/2000/svg','text');
+    sv.setAttribute('x', s.x); sv.setAttribute('y', s.y + 3.5);
+    sv.setAttribute('text-anchor', 'middle');
+    sv.setAttribute('fill', '#020d0b');
+    sv.setAttribute('font-size', '7');
+    sv.setAttribute('font-weight', '700');
+    sv.setAttribute('pointer-events', 'none');
+    sv.textContent = composite.toFixed(1);
+    svg.appendChild(sv);
+
+    // Label
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x', s.x); t.setAttribute('y', s.y - 14);
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('class', 'state-label');
+    t.setAttribute('fill', isSelected ? '#fff' : 'var(--muted)');
+    t.textContent = s.name.length > 14 ? s.name.split(' ')[0] : s.name;
+    svg.appendChild(t);
+  });
+
+  document.getElementById('highRiskCount').textContent = highCount;
+  document.getElementById('avgRiskDisplay').textContent = (totalRisk / states.length).toFixed(1);
+}
+
+// ══════════════════════════════════════════════════
+//  RISK GRID
+// ══════════════════════════════════════════════════
+function renderRiskGrid() {
+  const r = computeRisk(selectedState);
+  document.getElementById('districtSubtitle').textContent =
+    `${selectedState.name} — Climate Exposure Score`;
+
+  const main = [
+    {icon:'🔥', label:'Heatwave', val:r.heat},
+    {icon:'🌊', label:'Flood',    val:r.flood},
+    {icon:'💧', label:'Water Stress', val:r.water},
+  ];
+  const grid = document.getElementById('riskGrid');
+  grid.innerHTML = '';
+  main.forEach(({icon, label, val}) => {
+    const b = band(val);
+    const div = document.createElement('div');
+    div.className = `risk-card ${b.cls}`;
+    div.innerHTML = `
+      <div class="risk-icon">${icon}</div>
+      <div class="risk-label">${label}</div>
+      <div class="risk-val ${b.cls}">${val.toFixed(1)}</div>
+      <span class="risk-band ${b.cls}">${b.label}</span>`;
+    grid.appendChild(div);
+  });
+
+  // Extra hazards
+  const extras = [
+    {icon:'🌀', label:'Cyclone Risk',  val:r.cyclone, color:'var(--purple)'},
+    {icon:'🏜', label:'Drought Index', val:r.drought, color:'var(--amber)'},
+  ];
+  const hazList = document.getElementById('hazardList');
+  hazList.innerHTML = '';
+  extras.forEach(({icon, label, val, color}) => {
+    const b = band(val);
+    const d = document.createElement('div');
+    d.className = 'hazard-row';
+    d.innerHTML = `
+      <div class="hazard-icon-wrap" style="background:${color}1a">${icon}</div>
+      <div class="hazard-info">
+        <div class="hazard-name">${label}</div>
+        <div class="hazard-track"><div class="hazard-fill" style="width:${val*10}%;background:${color}"></div></div>
+      </div>
+      <div class="hazard-score" style="color:${color}">${val.toFixed(1)}</div>`;
+    hazList.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  XAI PANEL
+// ══════════════════════════════════════════════════
+function renderXAI() {
+  const {green, emis, urban, water, year} = getSliders();
+  const yo = year - 2026;
+  const r = computeRisk(selectedState);
+  const composite = (r.heat + r.flood + r.water) / 3;
+  document.getElementById('xaiHeadline').textContent =
+    `${band(composite).label} Composite Risk in ${selectedState.name} — driver breakdown:`;
+
+  const factors = [
+    {label:'Urbanization Pressure', icon:'🏙', val: Math.max(2, selectedState.urbanization*0.3 + yo*0.6 - urban*0.5), color:'var(--red)'},
+    {label:'Vegetation Loss',       icon:'🌳', val: Math.max(1, 14 - green*0.5),                                        color:'var(--green2)'},
+    {label:'Rainfall Deficit',      icon:'🌧', val: Math.max(1, 8 + yo*0.3 - green*0.15 - water*0.2),                  color:'var(--blue)'},
+    {label:'Emission Intensity',    icon:'💨', val: Math.max(1, 16 - emis*0.6),                                         color:'var(--amber)'},
+    {label:'Water Mgmt Gap',        icon:'💧', val: Math.max(0.5, 10 - water*0.5 - green*0.1),                         color:'var(--purple)'},
+  ];
+  const maxV = Math.max(...factors.map(f => f.val));
+  const wrap = document.getElementById('xaiBars');
+  wrap.innerHTML = '';
+  factors.forEach(f => {
+    const pct = (f.val / maxV * 100).toFixed(0);
+    const contribution = (f.val / factors.reduce((a,x)=>a+x.val,0)*100).toFixed(0);
+    const d = document.createElement('div');
+    d.className = 'xai-factor';
+    d.innerHTML = `
+      <div class="xai-top">
+        <span class="xai-name">${f.icon} ${f.label}</span>
+        <span class="xai-pct" style="color:${f.color}">${contribution}% contribution</span>
+      </div>
+      <div class="xai-track"><div class="xai-fill" style="width:${pct}%;background:${f.color}"></div></div>`;
+    wrap.appendChild(d);
+  });
+
+  const conf = Math.min(97, 80 + green*0.2 + emis*0.15 + water*0.1).toFixed(0);
+  document.getElementById('confVal').textContent = conf + '%';
+  document.getElementById('confDisplay').textContent = conf + '%';
+}
+
+// ══════════════════════════════════════════════════
+//  DECISION SUPPORT
+// ══════════════════════════════════════════════════
+function renderDSR() {
+  const r = computeRisk(selectedState);
+  const {green, emis, urban, water, year} = getSliders();
+  const composite = (r.heat + r.flood + r.water) / 3;
+  let priorityCls, priorityLabel, text, actions;
+
+  if (composite >= 6.5) {
+    priorityCls = 'critical'; priorityLabel = '🔴 Critical Priority';
+    text = `High-priority intervention recommended for <strong>${selectedState.name}</strong>. Even with +${green}% green cover and -${emis}% emission reductions, the district remains high-risk through ${year}. Recommend immediate Phase 1 NDMA early-warning rollout and accelerated green-cover investment. Composite risk score: <strong>${composite.toFixed(1)} / 10</strong>.`;
+    actions = ['NDMA Phase 1 Rollout', 'Emergency Green Cover', 'AQI Monitoring'];
+  } else if (composite >= 4.5) {
+    priorityCls = 'moderate'; priorityLabel = '🟡 Moderate Priority';
+    text = `Moderate risk — monitor and sustain. Current sandbox settings (+${green}% green cover, -${emis}% emissions, -${urban}% sprawl control, +${water}% water management) keep <strong>${selectedState.name}</strong> in the moderate band through ${year}. Recommend continued quarterly re-simulation and District Collector briefings.`;
+    actions = ['Quarterly Re-simulation', 'District Monitoring', 'Water Conservation'];
+  } else {
+    priorityCls = 'stable'; priorityLabel = '🟢 Risk Contained';
+    text = `Under the simulated policy mix, <strong>${selectedState.name}</strong> stays in the low-risk band through ${year}. Composite risk score: <strong>${composite.toFixed(1)} / 10</strong>. Recommend reallocating saved adaptation budget to higher-risk districts shown in red on the map.`;
+    actions = ['Budget Reallocation', 'Peer Mentorship', 'Sustain Monitoring'];
+  }
+  document.getElementById('dsrPriority').className = `dsr-priority ${priorityCls}`;
+  document.getElementById('dsrPriority').textContent = priorityLabel;
+  document.getElementById('dsrText').innerHTML = text;
+  document.getElementById('dsrActions').innerHTML = actions.map(a => `<span class="action-tag">→ ${a}</span>`).join('');
+}
+
+// ══════════════════════════════════════════════════
+//  DIGITAL TWIN CANVAS
+// ══════════════════════════════════════════════════
+const canvas = document.getElementById('twinCanvas');
+function drawTwin() {
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.width  = canvas.clientWidth  * dpr;
+  const h = canvas.height = canvas.clientHeight * dpr;
+  ctx.clearRect(0, 0, w, h);
+
+  const {green, water, year} = getSliders();
+  const yo = year - 2026;
+  const heatT = Math.min(1, yo / 24 + 0.12 - green * 0.004);
+  const vegLevel = Math.max(0.1, green / 60);
+
+  // Sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+  sky.addColorStop(0, `rgba(2,20,35,1)`);
+  sky.addColorStop(1, `rgba(${Math.floor(10 + heatT * 40)},${Math.floor(25 - heatT * 10)},${Math.floor(50 - heatT * 30)},1)`);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h * 0.55);
+
+  // Ground gradient
+  const gnd = ctx.createLinearGradient(0, h * 0.55, 0, h);
+  gnd.addColorStop(0, `rgba(${Math.floor(5 + heatT * 30)},${Math.floor(25 - heatT * 15)},${Math.floor(10)},1)`);
+  gnd.addColorStop(1, `rgba(${Math.floor(3 + heatT * 20)},15,8,1)`);
+  ctx.fillStyle = gnd;
+  ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+  // Stars (visible when cooler)
+  if (heatT < 0.5) {
+    ctx.fillStyle = `rgba(255,255,255,${0.4 * (1 - heatT * 2)})`;
+    for (let i = 0; i < 40; i++) {
+      const sx = (Math.sin(i * 137.5) * 0.5 + 0.5) * w;
+      const sy = (Math.sin(i * 59.3) * 0.5 + 0.5) * h * 0.45;
+      ctx.beginPath(); ctx.arc(sx, sy, 0.7, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Heat haze
+  if (heatT > 0.3) {
+    const haze = ctx.createLinearGradient(0, h * 0.35, 0, h * 0.65);
+    haze.addColorStop(0, 'transparent');
+    haze.addColorStop(0.5, `rgba(255,${Math.floor(80 - heatT*60)},0,${heatT * 0.12})`);
+    haze.addColorStop(1, 'transparent');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, h * 0.35, w, h * 0.3);
+  }
+
+  // Mountains / terrain silhouette
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.58);
+  for (let x = 0; x <= w; x += w / 30) {
+    const i = x / (w / 30);
+    const terrH = h * (0.52 - (Math.sin(i * 0.7 + 1) * 0.06 + Math.sin(i * 1.3) * 0.04));
+    ctx.lineTo(x, terrH);
+  }
+  ctx.lineTo(w, h * 0.58); ctx.lineTo(0, h * 0.58);
+  ctx.fillStyle = `rgba(8,30,22,0.9)`; ctx.fill();
+
+  // Vegetation bars
+  const bars = 32;
+  for (let i = 0; i < bars; i++) {
+    const vegH = h * 0.32 * Math.max(0.06, vegLevel * (0.5 + Math.sin(i * 0.8 + 0.3) * 0.3 + Math.sin(i * 0.4) * 0.2));
+    const shade = 0.35 + vegLevel * 0.5;
+    ctx.fillStyle = `rgba(0,${Math.floor(160 + (1 - heatT) * 60)},${Math.floor(80 * (1 - heatT * 0.7))},${shade})`;
+    const bx = i * (w / bars) + 3;
+    const bw = (w / bars) - 6;
+    // Tree trunk
+    ctx.fillStyle = `rgba(40,${Math.floor(60 * (1 - heatT * 0.5))},20,0.7)`;
+    ctx.fillRect(bx + bw * 0.35, h - vegH * 0.3, bw * 0.3, vegH * 0.3);
+    // Canopy
+    ctx.fillStyle = `rgba(0,${Math.floor(155 + (1 - heatT) * 70)},${Math.floor(70 * (1 - heatT * 0.6))},${shade})`;
+    ctx.beginPath();
+    ctx.ellipse(bx + bw / 2, h - vegH * 0.3, bw * 0.55, vegH * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Water bodies
+  if (water > 10) {
+    for (let i = 0; i < 3; i++) {
+      const wx = w * (0.15 + i * 0.3);
+      const ww = w * 0.08 * (water / 50);
+      ctx.fillStyle = `rgba(38,184,240,${0.2 + water * 0.004})`;
+      ctx.beginPath();
+      ctx.ellipse(wx, h * 0.92, ww, h * 0.02, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Overlay info
+  const vegIdx = Math.round(green / 0.6);
+  const heatDrift = Math.round(heatT * 100);
+  document.getElementById('twinVeg').textContent   = vegIdx + '%';
+  document.getElementById('twinHeat').textContent  = '+' + heatDrift + '%';
+  const r = computeRisk(selectedState);
+  document.getElementById('twinWater').textContent = r.water.toFixed(1);
+}
+
+// ══════════════════════════════════════════════════
+//  MAIN RENDER
+// ══════════════════════════════════════════════════
+function render() {
+  syncLabels();
+  buildMap();
+  renderRiskGrid();
+  renderXAI();
+  renderDSR();
+  drawTwin();
+}
+
+// ══════════════════════════════════════════════════
+//  NAV TABS (decorative — all content always visible)
+// ══════════════════════════════════════════════════
+function setMainTab(btn, tab) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════
+//  WIRE UP EVENTS
+// ══════════════════════════════════════════════════
+populateSelects();
+
+['greenSlider','emisSlider','urbanSlider','waterSlider','yearSlider'].forEach(id => {
+  document.getElementById(id).addEventListener('input', render);
+});
+
+document.getElementById('runBtn').addEventListener('click', () => {
+  render();
+  const btn = document.getElementById('runBtn');
+  btn.textContent = '✓ Simulation Complete';
+  btn.style.background = 'linear-gradient(135deg,#00b87d,#007a50)';
+  setTimeout(() => {
+    btn.textContent = '▶ Run What-If Simulation';
+    btn.style.background = '';
+  }, 1800);
+});
+
+// Live badge date
+document.getElementById('liveBadge').textContent =
+  '766 Districts · ' + new Date().toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'});
+
+window.addEventListener('resize', drawTwin);
+render();
+</script>
+</body>
+</html>
